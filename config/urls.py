@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from invoices import views
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("", views.try_matcher, name="try_matcher"),
+    path("admin/", admin.site.urls),
     path("api/", include("invoices.urls")),
 ]

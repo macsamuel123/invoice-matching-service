@@ -20,17 +20,12 @@ def find_discrepancies():
             if pl is None:
                 issues.append((inv.invoice_number, "NOT_ON_PO", f"{line.sku} isn't on the PO"))
                 continue
-
-            difference = line.unit_price - pl.unit_price
-            size = abs(difference)
-            allowed = pl.unit_price * PRICE_TOLERANCE
-
-            if size > allowed:
-                issues.append((inv.invoice_number, "PRICE",
-                               f"{line.sku}: billed {line.unit_price}, PO says {pl.unit_price}"))
-            if line.quantity != pl.quantity:
-                issues.append((inv.invoice_number, "QTY",
-                               f"{line.sku}: billed {line.quantity}, PO says {pl.quantity}"))
+            for code in check_line(pl.quantity, pl.unit_price, line.quantity, line.unit_price):
+                if code == "PRICE":
+                    detail = f"{line.sku}: billed {line.unit_price}, PO says {pl.unit_price}"
+                else:
+                    detail = f"{line.sku}: billed qty {line.quantity}, PO says {pl.quantity}"
+                issues.append((inv.invoice_number, code, detail))
     return issues
 
 def apply_statuses():
@@ -47,3 +42,11 @@ def apply_statuses():
             status=Invoice.Status.PENDING
         ).update(status=Invoice.Status.APPROVED)
     return flagged, approved
+
+def check_line(po_qty, po_price, billed_qty, billed_price, tolerance=PRICE_TOLERANCE):
+    codes = []
+    if abs(billed_price - po_price) > po_price * tolerance:
+        codes.append("PRICE")
+    if billed_qty != po_qty:
+        codes.append("QTY")
+    return codes

@@ -1,11 +1,8 @@
 from datetime import date
 from decimal import Decimal
-
-from django.test import TestCase
-
-from invoices.matching import find_discrepancies, apply_statuses
+from invoices.matching import apply_statuses, check_line, find_discrepancies
 from invoices.models import Invoice, InvoiceLine, POLine, PurchaseOrder, Supplier
-
+from django.test import SimpleTestCase, TestCase
 
 class MatchingTests(TestCase):
     def setUp(self):
@@ -98,3 +95,14 @@ class MatchingTests(TestCase):
         inv=self.make_invoice(price=Decimal("10.10"))
         inv.save()
         self.assertEqual(inv.status, Invoice.Status.PENDING)
+
+    def test_try_page_flags_price(self):
+        resp = self.client.post("/", {
+            "po_quantity": 10, "po_unit_price": "8.50",
+            "billed_quantity": 10, "billed_unit_price": "9.35", "tolerance_percent": "1",
+        })
+        self.assertContains(resp, "Flagged")
+
+class CheckLineTests(SimpleTestCase):
+    def test_within_tolerance_passes(self):
+            self.assertEqual(check_line(10, Decimal("8.50"), 10, Decimal("8.51")), [])
