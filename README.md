@@ -10,10 +10,7 @@ The homepage is an interactive line matcher: enter a PO line and an invoice line
 
 | Approved | Flagged |
 |---|---|
-| <img width="895" height="897" alt="approved" src="https://github.com/user-attachments/assets/fd8c08f8-8159-4324-b7ed-ffbdc72d05c5" />
-| <img width="898" height="908" alt="flagged" src="https://github.com/user-attachments/assets/f75501a7-433a-4582-ad25-080862097cb3" />
-|
-
+| <img width="400" alt="Approved result" src="https://github.com/user-attachments/assets/fd8c08f8-8159-4324-b7ed-ffbdc72d05c5" /> | <img width="400" alt="Flagged result" src="https://github.com/user-attachments/assets/f75501a7-433a-4582-ad25-080862097cb3" /> |
 ## Quick start (Docker)
 
 ```
